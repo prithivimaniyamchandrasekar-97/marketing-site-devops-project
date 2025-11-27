@@ -5,145 +5,52 @@ DevOps CI/CD Project — GitHub → Jenkins → AWS EC2 (Apache)
 <img width="1024" height="712" alt="Gemini_Generated_Image_2m24h22m24h22m24" src="https://github.com/user-attachments/assets/deedb8e6-99da-49e1-9c51-27c2f4ab8409" />
 
 
-This project shows a **full DevOps workflow** where a frontend website (built with Vite/React) is:
+I built a complete CI/CD pipeline that automatically deploys my website to an AWS server whenever I push code to GitHub.
+Here is how I did it, step by step — in simple language.
 
-- stored in **GitHub**
-- built and deployed by **Jenkins**
-- hosted on **AWS EC2** using **Apache**
+🧱 Step 1 — Manual Deployment on EC2 (first time)
 
-Whenever I push code to GitHub, **Jenkins automatically builds and deploys** the latest version to the EC2 server.
+Before automating anything, I deployed the website manually to make sure it works on AWS.
 
+I launched an EC2 Ubuntu server and installed Apache to host websites.
 
+I cloned my GitHub project into EC2:
 
- 1. What This Project Does (High Level)
-
-1. I write or update code locally.
-2. I push the code to **GitHub**.
-3. **GitHub Webhook** notifies **Jenkins**.
-4. **Jenkins**:
-   - pulls the latest code
-   - runs `npm install`
-   - runs `npm run build` (creates `dist/` folder)
-   - copies the `dist/` contents to `/var/www/html` on EC2 over SSH
-   - restarts Apache
-5. The updated website is served live from **AWS EC2**.
-
-So the whole flow is:
-
-Git Push → Jenkins Build → Auto Deploy to EC2 → Live Website
-
-
-2. Architecture Overview
-
-text
-Developer (local)
-    ↓ (git push)
-GitHub Repository
-    ↓ (webhook)
-Jenkins (CI/CD Server on EC2)
-    ↓
-npm install → npm run build (Vite)
-    ↓
-Publish over SSH
-    ↓
-AWS EC2 (Apache, /var/www/html)
-    ↓
-Users access website via EC2 Public IP
-
-
-3. Technologies Used
-
-Version Control: Git, GitHub
-
-CI/CD: Jenkins (Freestyle job)
-
-Cloud: AWS EC2 (Ubuntu)
-
-Web Server: Apache
-
-Frontend Build Tool: Node.js, npm, Vite
-
-Deployment Method: Publish Over SSH (Jenkins plugin)
-
-Triggering: GitHub Webhook → Jenkins
-
-
-
-
-4. Step-by-Step: How I Set It Up
-4.1. EC2 Server Setup
-
-Launched an AWS EC2 instance:
-
-OS: Ubuntu
-
-Instance type: t2.micro
-
-Security Group:
-
-Port 22 → SSH
-
-Port 80 → HTTP (for website)
-
-Port 8080 → Jenkins UI
-
-Connected via SSH:
-
-ssh -i my-key.pem ubuntu@EC2_PUBLIC_IP
-
-
-Installed Apache:
-
-sudo apt update
-sudo apt install apache2 -y
-sudo systemctl enable apache2
-sudo systemctl start apache2
-
-
-Verified that http://EC2_PUBLIC_IP shows Apache default page.
-
-
-4.2. Application Setup on EC2 (Manual First Deployment)
-
-Cloned the project from GitHub into EC2:
-
-git clone https://github.com/<username>/<repo>.git
+git clone <repo>
 cd <repo>
 
 
-Installed Node.js (matching Vite’s required version, e.g. Node 20+).
-
-Installed dependencies and built the app:
+I installed Node.js and built the project:
 
 npm install
 npm run build
 
 
-Deployed build output (dist/) to Apache web root:
+The build output was created inside the dist folder.
+
+I deployed it by copying dist/ to Apache’s folder:
 
 sudo rm -rf /var/www/html/*
 sudo cp -r dist/* /var/www/html/
 sudo systemctl restart apache2
 
 
-Checked http://EC2_PUBLIC_IP — now it serves my website instead of Apache’s default page.
+The website loaded successfully using:
 
-This manual deployment confirmed that:
+http://EC2_PUBLIC_IP
 
-the app builds successfully
 
-Apache can serve the static build from dist/.
+📌 This confirmed that my application builds correctly and Apache can host it.
 
-4.3. Jenkins Installation and Configuration
+⚙️ Step 2 — Installing Jenkins for Automation
 
-Installed Java and Jenkins on the same EC2 instance:
+Next, I installed Jenkins on the same EC2 server.
+
+Installed Java & Jenkins:
 
 sudo apt update
-sudo apt install fontconfig openjdk-17-jre -y
-# Add Jenkins repo + key (from official docs), then:
+sudo apt install openjdk-17-jre -y
 sudo apt install jenkins -y
-sudo systemctl enable jenkins
-sudo systemctl start jenkins
 
 
 Opened Jenkins in browser:
@@ -151,220 +58,105 @@ Opened Jenkins in browser:
 http://EC2_PUBLIC_IP:8080
 
 
-Retrieved the initial admin password:
+Logged in using the initial password from:
 
 sudo cat /var/lib/jenkins/secrets/initialAdminPassword
 
 
-Completed Jenkins setup:
+Installed suggested plugins and created an admin user.
 
-Installed suggested plugins
+🔌 Step 3 — Jenkins Setup for Node & Deployment
 
-Created admin user
+To make Jenkins build and deploy my project:
 
-4.4. Jenkins Plugins and Tools
-
-In Manage Jenkins → Manage Plugins, I installed:
+Installed two plugins:
 
 NodeJS Plugin
 
 Publish Over SSH Plugin
 
-In Manage Jenkins → Global Tool Configuration:
+Configured NodeJS inside Jenkins (Node 20 for Vite builds).
 
-Added a NodeJS installation:
+Added my EC2 SSH details in Publish Over SSH:
 
-Name: node20 (or similar)
+Pasted the .pem key directly into Jenkins
 
-Version: NodeJS 20.x
+Added server: hostname, username (ubuntu), and path /var/www/html
 
-Enabled “Install automatically”
+Tested connection → success 🎉
 
+Now Jenkins had:
+🔹 Node to build the site
+🔹 SSH access to copy files to EC2
 
-4.5. SSH Setup for Deployment (Publish Over SSH)
+🤖 Step 4 — Creating the CI/CD Pipeline (Freestyle Job)
 
-In Manage Jenkins → Configure System → Publish over SSH:
+Next, I created a Jenkins job that does everything automatically.
 
-Enabled “Publish over SSH”.
+Jenkins job actions:
 
-In the Key field, pasted the contents of my EC2 .pem file.
+Pull latest code from GitHub
 
-Added an SSH server:
+Run npm install
 
-Name: ec2-server
+Run npm run build
 
-Hostname: EC2_PUBLIC_IP
+Copy the dist/ build folder to EC2
 
-Username: ubuntu
+Restart Apache
 
-Remote Directory: /var/www/html
+So every build = fresh deployment.
 
-Under Advanced:
+🔔 Step 5 — GitHub Webhook (Auto Trigger)
 
-Disabled host key checking (for simplicity in this lab setup).
+To avoid clicking “Build Now”, I added a webhook:
 
-Clicked Test Configuration to ensure Jenkins could SSH into EC2.
+In GitHub:
 
-
-
-
-5. Jenkins CI/CD Job (Freestyle Project)
-5.1. Creating the Job
-
-In Jenkins Dashboard → New Item
-
-Selected Freestyle project
-
-Named it: marketing-site-ci-cd (or similar)
-
-
-
-
-5.2. Source Code Management (Git)
-
-Under Source Code Management:
-
-Selected Git
-
-Repository URL:
-https://github.com/<username>/<repo>.git
-
-Branch:
-*/main
-
-5.3. Build Environment
-
-Under Build Environment:
-
-Checked:
-
-Provide Node & npm bin/ folder to PATH
-
-Selected: node20 (the NodeJS version configured earlier)
-
-5.4. Build Step (Build the App)
-
-Under Build → Add build step → Execute shell:
-
-npm install
-npm run build
-
-
-This installs dependencies and generates the dist/ folder on the Jenkins server.
-
-
-
-
-
-5.5. Post-Build Step (Deploy to EC2)
-
-Under Post-build Actions → Send build artifacts over SSH:
-
-SSH Server: ec2-server
-
-Source files: dist/**
-
-Remove prefix: dist/
-
-Remote directory: /var/www/html
-
-Exec command on remote host:
-
-sudo systemctl restart apache2
+Settings → Webhooks → Add Webhook
+Payload URL: http://EC2_PUBLIC_IP:8080/github-webhook/
 
 
 This means:
 
-Jenkins copies everything inside dist/ to /var/www/html on EC2
+➡ When I push to GitHub → GitHub notifies Jenkins → Jenkins deploys automatically.
 
-Then restarts Apache to serve the new build
+No manual work needed anymore.
 
+🟢 Final Result — Zero-Touch Deployment
 
-
-
-6. GitHub Webhook (Automatic Trigger)
-
-To make Jenkins build automatically on every push:
-
-In Jenkins job Configure → Build Triggers:
-
-Checked: GitHub hook trigger for GITScm polling
-
-In GitHub repo:
-
-Went to Settings → Webhooks → Add webhook
-
-Payload URL:
-
-http://EC2_PUBLIC_IP:8080/github-webhook/
-
-
-Content type: application/json
-
-Events: Just the push event
-
-Saved the webhook.
-
-Now, when I push new code:
-
-GitHub sends a webhook to Jenkins
-
-Jenkins pulls, builds, deploys, and restarts Apache
-
-The EC2-hosted site updates automatically
-
-
-
-
-7. How to Deploy Changes Now (As a Developer)
-
-To release a new version, I just:
+Now I just do:
 
 git add .
-git commit -m "update UI text"
+git commit -m "update website"
 git push
 
 
-Then:
+And within seconds:
 
-GitHub notifies Jenkins (webhook)
+✔ Jenkins builds
+✔ Jenkins deploys to EC2
+✔ Apache serves the latest website
 
-Jenkins runs:
+💡 Website updates completely automatically — no SSH, no ZIP upload, no manual steps.
 
-npm install
+💪 What I learned from this project
 
-npm run build
+Deploying a website on AWS EC2 with Apache
 
-Copies build to /var/www/html on EC2
+Setting up Jenkins for CI/CD automation
 
-Restarts Apache
+Using Node + npm + Vite in a pipeline
 
-The live website updates — no manual SSH or file upload.
+Automating deployments via SSH
 
-8. What I Learned from This Project
+Using GitHub Webhooks to trigger CI/CD
 
-How to host a website on AWS EC2 with Apache
+Thinking like a DevOps engineer: Automate everything
 
-How to set up Jenkins on Linux
-
-How to build a Node/Vite app in a CI pipeline
-
-How to deploy over SSH from Jenkins to a remote server
-
-How to configure GitHub webhooks to trigger Jenkins automatically
-
-How to think like a DevOps engineer: automate builds, deployments, and reduce manual steps
-
-
-
-9. Possible Next Enhancements
-
-Add HTTPS/SSL using Let’s Encrypt (Certbot)
-
-Dockerize the application and use Jenkins to build and push Docker images
-
-Use Terraform to automate EC2 and infrastructure creation
-
-Add SonarQube and Trivy for code and container security scanning
-
-Deploy behind a load balancer or to Kubernetes/ECS in the future
+🚀 Future improvements I can add
+Stage	Upgrade
+Next	Dockerize the application and deploy via Jenkins
+Later	Provision EC2 / networking using Terraform
+Security	Add SonarQube + Trivy scans
+Scaling	Move to ECS / Kubernetes
