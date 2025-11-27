@@ -21,12 +21,14 @@ export default function Header({ links }: HeaderProps) {
     <header
       className={cn(
         'fixed inset-x-0 top-0 z-50 transition-all duration-300',
-        isScrolled ? 'bg-slate-950/80 backdrop-blur border-b border-white/10' : 'bg-transparent',
+        isScrolled
+          ? 'bg-[#030712]/90 backdrop-blur border-b border-brand/20 shadow-[0_10px_30px_rgba(0,0,0,0.4)]'
+          : 'bg-transparent',
       )}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 md:px-10 lg:px-0">
         <a href="#" className="font-display text-xl text-white">
-          Northstar
+          Midnight Signal
         </a>
         <nav className="hidden items-center gap-8 text-sm text-slate-300 md:flex">
           {links.map((link) => (
@@ -37,7 +39,7 @@ export default function Header({ links }: HeaderProps) {
         </nav>
         <div className="hidden md:flex">
           <Button href="#contact" variant="primary">
-            Start a project
+            Summon the pod
           </Button>
         </div>
         <button
@@ -64,7 +66,7 @@ export default function Header({ links }: HeaderProps) {
               </a>
             ))}
             <Button href="#contact" className="mt-4 w-full">
-              Start a project
+              Summon the pod
             </Button>
           </nav>
         </div>

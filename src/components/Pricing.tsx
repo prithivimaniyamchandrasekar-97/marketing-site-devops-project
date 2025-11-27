@@ -18,9 +18,9 @@ export default function Pricing({ plans }: PricingProps) {
   return (
     <section id="pricing">
       <SectionHeading
-        eyebrow="Engagements"
-        title="Choose a pod, extend or pause anytime"
-        description="Each plan includes dedicated strategy, async collaboration in Slack, and weekly reporting snapshots."
+        eyebrow="Pods"
+        title="Choose your signal strength"
+        description="Every tier includes dedicated operators, encrypted comms, and weekly intelligence packets."
       />
       <div className="mt-10 grid gap-6 lg:grid-cols-3">
         {plans.map((plan) => (

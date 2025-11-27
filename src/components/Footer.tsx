@@ -5,7 +5,7 @@ type FooterProps = {
 
 export default function Footer({ links, socials }: FooterProps) {
   return (
-    <footer className="border-t border-white/10 bg-slate-950/80">
+    <footer className="border-t border-brand/10 bg-[#04050b]/85">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 text-sm text-slate-400 md:px-10 lg:px-0">
         <div className="flex flex-wrap gap-4">
           {links.map((link) => (
@@ -21,7 +21,7 @@ export default function Footer({ links, socials }: FooterProps) {
             </a>
           ))}
         </div>
-        <p className="text-xs text-slate-500">© {new Date().getFullYear()} Northstar Demand Studio</p>
+        <p className="text-xs text-slate-500">© {new Date().getFullYear()} Midnight Signal Studio</p>
       </div>
     </footer>
   )

@@ -14,9 +14,9 @@ export default function Testimonials({ testimonials }: TestimonialsProps) {
   return (
     <section>
       <SectionHeading
-        eyebrow="Signal"
-        title="What revenue leaders say"
-        description="Our partnerships last an average of 14 months because we build marketing systems their teams can actually run."
+        eyebrow="Allies"
+        title="Voices from the rooftop"
+        description="Operators who’ve run beside us share why the Bat-Signal keeps firing."
         align="center"
       />
       <div className="mt-10 grid gap-6 lg:grid-cols-3">

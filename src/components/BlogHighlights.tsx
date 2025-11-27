@@ -15,9 +15,9 @@ export default function BlogHighlights({ posts }: BlogHighlightsProps) {
   return (
     <section id="insights">
       <SectionHeading
-        eyebrow="Insights"
-        title="Playbooks we share publicly"
-        description="We publish the experiments, dashboards, and rituals that drive the most impact for our partners."
+        eyebrow="Intel drops"
+        title="Public dossiers from the Bat-files"
+        description="A sliver of the experiments, dashboards, and creative rituals we normally keep encrypted."
       />
       <div className="mt-10 grid gap-6 md:grid-cols-3">
         {posts.map((post) => (

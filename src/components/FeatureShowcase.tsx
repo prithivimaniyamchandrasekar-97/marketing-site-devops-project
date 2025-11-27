@@ -17,8 +17,8 @@ export default function FeatureShowcase({ features }: FeatureShowcaseProps) {
     <section id="approach" className="space-y-10">
       <SectionHeading
         eyebrow="Operating model"
-        title="Strategy, sprints, enablement"
-        description="Our pod model keeps strategy and execution under one team so feedback loops stay fast."
+        title="Detect, sprint, hand off the utility belt"
+        description="Recon informs every move, the knight shift executes, and your team keeps the tooling once the skyline calms down."
       />
       <div className="grid gap-6 lg:grid-cols-3">
         {features.map((feature) => (

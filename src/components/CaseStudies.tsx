@@ -15,9 +15,9 @@ export default function CaseStudies({ studies }: CaseStudiesProps) {
   return (
     <section id="case-studies">
       <SectionHeading
-        eyebrow="Proof"
-        title="Case studies & signals"
-        description="We work quietly, but here are a few programs our clients have already shared publicly."
+        eyebrow="Field reports"
+        title="Operations that already lit up the skyline"
+        description="Most missions stay sealed, but these partners let us share the highlights."
       />
       <div className="mt-10 grid gap-6 lg:grid-cols-3">
         {studies.map((study) => (

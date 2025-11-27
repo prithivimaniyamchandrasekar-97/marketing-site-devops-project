@@ -14,9 +14,9 @@ export default function Services({ services }: ServicesProps) {
   return (
     <section id="services">
       <SectionHeading
-        eyebrow="Capabilities"
-        title="Modular services you can spin up or down"
-        description="Choose the pod that maps to your most urgent growth lever. We plug into existing workflows and tools."
+        eyebrow="Nocturnal capabilities"
+        title="Programs engineered for Gotham-grade launches"
+        description="Spin up the pod you need—signal architects, shadow ops, or detective intelligence. We wire into your stack within 48 hours."
       />
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {services.map((service) => (
